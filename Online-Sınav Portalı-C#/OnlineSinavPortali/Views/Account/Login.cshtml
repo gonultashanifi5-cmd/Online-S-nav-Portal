@@ -1,0 +1,30 @@
+@model LoginViewModel
+@{
+    Layout = "_LayoutAccount";
+    ViewData["Title"] = "Giriş yap";
+}
+<h1>Giriş yap</h1>
+@if (TempData["Success"] is string success)
+{
+    <p class="notice" role="status">@success</p>
+}
+@if (TempData["Error"] is string error)
+{
+    <p class="notice notice-error" role="alert">@error</p>
+}
+<form asp-action="Login" method="post" class="portal-form">
+    <input asp-for="ReturnUrl" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+    <div class="field">
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" required maxlength="60" autocomplete="username" aria-describedby="username-error" />
+        <span asp-validation-for="UserName" id="username-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" required maxlength="128" autocomplete="current-password" aria-describedby="password-error" />
+        <span asp-validation-for="Password" id="password-error"></span>
+    </div>
+    <button class="portal-button primary" type="submit">Giriş yap</button>
+</form>
+<p>Öğrenci hesabını yöneticin oluşturur.</p>

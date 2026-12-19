@@ -1,0 +1,47 @@
+@model IReadOnlyList<ExamRow>
+@{
+    var isAdmin = User.IsInRole(OnlineSinavPortali.Models.User.AdminRole);
+    var showDelete = ViewData["ShowExamDelete"] is true && isAdmin;
+}
+<table class="portal-table @(showDelete ? "exam-actions-table" : null)">
+    <caption class="visually-hidden">Sınav listesi</caption>
+    <thead>
+        <tr>
+            <th scope="col">Sınav</th><th scope="col">Süre</th><th scope="col">Soru sayısı</th>
+            @if (showDelete)
+            {
+                <th scope="col">İşlem</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var exam in Model)
+    {
+        <tr>
+            <th scope="row">
+                <a class="text-link" asp-controller="Exams" asp-action="Details" asp-route-id="@exam.Id">@exam.Title</a>
+                <span class="row-meta">@exam.CourseName</span>
+                @if (isAdmin)
+                {
+                    <span class="portal-state" data-state="@(exam.IsPublished ? "active" : "inactive")">
+                        @(exam.IsPublished ? "Yayında" : "Taslak")
+                    </span>
+                }
+            </th>
+            <td>@exam.DurationMinutes dk.</td>
+            <td>@exam.QuestionCount</td>
+            @if (showDelete)
+            {
+                <td>
+                    <div class="row-actions">
+                        <form asp-controller="Exams" asp-action="Delete" asp-route-id="@exam.Id" method="post"
+                              data-confirm="Bu sınav ve soruları silinsin mi? Teslim edilmiş sonuçlar korunur.">
+                            <button class="text-link danger" type="submit" aria-label="@exam.Title sınavını sil">Sil</button>
+                        </form>
+                    </div>
+                </td>
+            }
+        </tr>
+    }
+    </tbody>
+</table>

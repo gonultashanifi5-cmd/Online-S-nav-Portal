@@ -1,0 +1,35 @@
+@model ExamActivitySnapshot
+@{
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+}
+<dl class="activity-totals">
+    <div><dt>Devam eden deneme</dt><dd data-activity-in-progress>@Model.InProgress</dd></div>
+    <div><dt>Tamamlanan deneme</dt><dd data-activity-completed>@Model.Completed</dd></div>
+</dl>
+@if (Model.Latest.Count == 0)
+{
+    <p class="empty-state">Henüz sınav teslim edilmedi.</p>
+}
+else
+{
+    <ul class="activity-submissions" aria-label="Son teslimler">
+        @foreach (var submission in Model.Latest)
+        {
+            <li>
+                <div>
+                    <strong>@submission.StudentName</strong>
+                    <span class="row-meta">@submission.ExamTitle</span>
+                </div>
+                <div>
+                    <strong>@submission.EarnedPoints / @submission.TotalPoints puan</strong>
+                    @if (submission.AutoSubmitted)
+                    {
+                        <span class="row-meta">Süre doldu</span>
+                    }
+                </div>
+                <time class="row-meta" datetime="@submission.SubmittedAtUtc.ToString("O")">@TimeZoneInfo.ConvertTime(submission.SubmittedAtUtc, timeZone).ToString("g", culture)</time>
+            </li>
+        }
+    </ul>
+}

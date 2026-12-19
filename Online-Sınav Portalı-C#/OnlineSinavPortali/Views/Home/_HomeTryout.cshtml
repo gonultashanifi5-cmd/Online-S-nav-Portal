@@ -1,0 +1,72 @@
+@model IReadOnlyList<HomePackage>
+<dialog id="home-tryout" class="tryout-dialog" aria-labelledby="tryout-title">
+    <header class="tryout-header">
+        <div class="tryout-heading">
+            <h2 id="tryout-title">Mini deneme</h2>
+            <p id="tryout-progress-label" data-tryout-count></p>
+        </div>
+        <form method="dialog">
+            <button class="tryout-close" type="submit" aria-label="Denemeyi kapat">
+                <span aria-hidden="true">×</span>
+            </button>
+        </form>
+        <ol class="tryout-progress" aria-hidden="true">
+            @foreach (var package in Model)
+            {
+                <li></li>
+            }
+        </ol>
+    </header>
+
+    <form class="tryout-form" data-tryout-form>
+        @for (var index = 0; index < Model.Count; index++)
+        {
+            var package = Model[index];
+            <fieldset data-tryout-question data-topic-title="@package.Title"
+                      data-correct-option="@package.CorrectOption" data-explanation="@package.Explanation"
+                      hidden="@(index > 0 ? "hidden" : null)">
+                <legend tabindex="-1" aria-describedby="tryout-progress-label">@package.Question</legend>
+                <div class="tryout-options">
+                    @for (var choice = 0; choice < package.Options.Count; choice++)
+                    {
+                        <label class="tryout-option">
+                            <input type="radio" name="tryout-@package.Id" value="@choice"
+                                   data-option-text="@package.Options[choice]" aria-describedby="tryout-error" />
+                            <span class="tryout-letter" aria-hidden="true">@((char)('A' + choice))</span>
+                            <span>@package.Options[choice]</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        }
+        <p id="tryout-error" class="tryout-error" role="status"></p>
+        <div class="tryout-actions">
+            <button type="button" class="portal-button secondary" data-tryout-back hidden>Önceki soru</button>
+            <button type="button" class="text-link tryout-skip" data-tryout-skip>Boş bırak</button>
+            <button type="submit" class="portal-button primary" data-tryout-next>Sonraki soru</button>
+        </div>
+    </form>
+
+    <section class="tryout-results" data-tryout-results hidden aria-labelledby="tryout-results-title">
+        <div class="tryout-score">
+            <h3 id="tryout-results-title" tabindex="-1">Deneme sonucu</h3>
+            <p class="tryout-total">
+                <strong data-tryout-score></strong><span> / @Model.Count doğru</span>
+            </p>
+            <p data-tryout-breakdown></p>
+        </div>
+        <ul class="tryout-review" data-tryout-review></ul>
+        <template id="tryout-review-item">
+            <li>
+                <div class="tryout-review-heading">
+                    <h4></h4>
+                    <span class="tryout-status"></span>
+                </div>
+                <p data-picked-answer></p>
+                <p data-right-answer></p>
+                <p class="tryout-explanation"></p>
+            </li>
+        </template>
+        <button class="portal-button primary" type="button" data-tryout-restart>Tekrar çöz</button>
+    </section>
+</dialog>

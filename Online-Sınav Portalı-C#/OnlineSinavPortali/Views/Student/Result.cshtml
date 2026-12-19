@@ -1,0 +1,40 @@
+@model ExamAttemptSummary
+@{
+    ViewData["Title"] = "Sınav sonucu";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var submittedAt = Model.SubmittedAtUtc.GetValueOrDefault();
+    var localTime = TimeZoneInfo.ConvertTime(submittedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"));
+}
+<a class="back-link" asp-action="Index">← Sınavlarım</a>
+<header class="page-heading exam-heading">
+    <div>
+        <h1>Sınav sonucu</h1>
+        <p class="exam-context"><strong>@Model.Title</strong><span>@Model.CourseName</span></p>
+    </div>
+    <time class="row-meta" datetime="@submittedAt.ToString("O")">@localTime.ToString("g", culture)</time>
+</header>
+
+@if (Model.WasAutoSubmitted)
+{
+    <p class="notice" role="status">Süre doldu. Kaydedilen cevapların otomatik teslim edildi.</p>
+}
+
+<section class="surface result-score" aria-labelledby="score-heading">
+    <h2 id="score-heading">Alınan puan</h2>
+    <p class="result-points"><strong>@Model.EarnedPoints</strong><span> / @Model.TotalPoints</span></p>
+    <div class="result-meter">
+        <div>
+            <span id="percentage-label">Başarı oranı</span>
+            <strong>%@Model.SuccessRate.ToString("0.#", culture)</strong>
+        </div>
+        <progress max="100" value="@Model.SuccessRate.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                  aria-labelledby="percentage-label"></progress>
+    </div>
+    <p class="field-help">Doğru cevaplar sorunun puanını kazandırır. Yanlış ve boş cevaplar 0 puandır.</p>
+</section>
+
+<dl class="result-breakdown">
+    <div class="surface result-correct"><dt>Doğru</dt><dd>@Model.CorrectCount</dd></div>
+    <div class="surface result-wrong"><dt>Yanlış</dt><dd>@Model.WrongCount</dd></div>
+    <div class="surface"><dt>Boş</dt><dd>@Model.BlankCount</dd></div>
+</dl>

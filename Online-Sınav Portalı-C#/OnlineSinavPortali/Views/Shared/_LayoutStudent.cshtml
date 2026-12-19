@@ -1,0 +1,40 @@
+@{
+    var inStudent = ViewContext.RouteData.Values["controller"] as string == "Student";
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var onResults = inStudent && (action is "Results" or "Result");
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Gönültaş Sınav Kurumları</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/gonultas-icon.svg" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="student-page">
+    <a class="skip-link" href="#main">İçeriğe geç</a>
+    <header class="student-header">
+        <div class="student-header-inner">
+            <a class="brand" asp-controller="Student" asp-action="Index">
+                <partial name="_BrandLogo" model="false" />
+            </a>
+            <nav class="student-nav" aria-label="Öğrenci menüsü">
+                <a class="session-action" asp-controller="Student" asp-action="Index" aria-current="@(inStudent && !onResults ? "page" : null)">Sınavlarım</a>
+                <a class="session-action" asp-controller="Student" asp-action="Results" aria-current="@(onResults ? "page" : null)">Sonuçlarım</a>
+                <a class="session-action" asp-controller="Account" asp-action="ChangePassword" aria-current="@(action == "ChangePassword" ? "page" : null)">Parolayı değiştir</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="session-action" type="submit">Çıkış yap</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+    <main class="student-main" id="main" tabindex="-1">
+        @RenderBody()
+    </main>
+    <partial name="_SiteFooter" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

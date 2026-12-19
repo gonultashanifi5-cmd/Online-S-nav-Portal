@@ -1,0 +1,7 @@
+@{
+    Layout = "_LayoutAccount";
+    ViewData["Title"] = "Erişim engellendi";
+}
+<h1>Erişim engellendi</h1>
+<p>Hesabının bu sayfaya erişim yetkisi yok.</p>
+<a asp-action="Login" class="portal-button primary">@(User.Identity?.IsAuthenticated == true ? "Panelime dön" : "Giriş yap")</a>

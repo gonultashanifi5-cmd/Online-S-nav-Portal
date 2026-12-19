@@ -1,0 +1,6 @@
+@model bool
+@{
+    var logo = Model ? "~/images/gonultas-on-dark.png" : "~/images/gonultas-on-light.png";
+}
+<img class="brand-image" src="@Url.Content(logo)" asp-append-version="true"
+     alt="Gönültaş Sınav Kurumları" width="@(Model ? 990 : 1773)" height="@(Model ? 270 : 498)" />

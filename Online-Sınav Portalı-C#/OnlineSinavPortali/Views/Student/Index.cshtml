@@ -1,0 +1,128 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Öğrenci paneli";
+    var available = Model.AvailableExams
+        .Where(exam => Model.SelectedCourseId is null || exam.CourseId == Model.SelectedCourseId).ToList();
+    var courses = Model.AvailableExams.DistinctBy(exam => exam.CourseId).ToList();
+    var inProgress = Model.Attempts.Where(attempt => attempt.SubmittedAtUtc is null).ToList();
+    var latestResult = Model.Attempts.Where(attempt => attempt.SubmittedAtUtc.HasValue)
+        .OrderByDescending(attempt => attempt.SubmittedAtUtc).FirstOrDefault();
+    var username = User.Identity?.Name;
+}
+<header class="student-intro">
+    <div>
+        <h1>Öğrenci paneli</h1>
+        <p>Sınavlarını incele, kaldığın yerden devam et ve sonuçlarını takip et.</p>
+    </div>
+    @if (!string.IsNullOrEmpty(username))
+    {
+        <span class="student-account">
+            <span class="student-initial" aria-hidden="true">@char.ToUpper(username[0], System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))</span>
+            <span>@username</span>
+        </span>
+    }
+</header>
+
+<dl class="dashboard-totals student-totals" aria-label="Sınav özeti">
+    <div><dt>Katılabileceğin</dt><dd>@Model.AvailableExams.Count</dd></div>
+    <div><dt>Devam eden</dt><dd>@inProgress.Count</dd></div>
+    <div><dt>Tamamladığın</dt><dd>@(Model.Attempts.Count - inProgress.Count)</dd></div>
+</dl>
+
+@if (inProgress.Count > 0)
+{
+    <section class="student-section student-resume" aria-labelledby="resume-heading">
+        <h2 id="resume-heading">Devam eden sınavlar</h2>
+        <ul class="surface student-exam-list">
+            @foreach (var attempt in inProgress)
+            {
+                <li>
+                    <div>
+                        <h3>@attempt.Title</h3>
+                        <p class="row-meta">@attempt.CourseName</p>
+                    </div>
+                    <a class="portal-button primary" asp-action="Take" asp-route-id="@attempt.Id"
+                       aria-label="@attempt.Title sınavına devam et">Devam et</a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="student-section exam-catalog" aria-labelledby="available-heading">
+    <header class="exam-catalog-heading">
+        <div>
+            <h2 id="available-heading">Katılabileceğim sınavlar</h2>
+            <p class="row-meta">@available.Count sınav</p>
+        </div>
+        @if (courses.Count > 1 || Model.SelectedCourseId.HasValue)
+        {
+            <form asp-action="Index" method="get" class="exam-filter">
+                <label for="course-filter">Ders</label>
+                <select id="course-filter" name="courseId">
+                    <option value="">Tüm dersler</option>
+                    @foreach (var course in courses)
+                    {
+                        <option value="@course.CourseId" selected="@(Model.SelectedCourseId == course.CourseId ? "selected" : null)">@course.CourseName</option>
+                    }
+                </select>
+                <button type="submit" class="portal-button secondary">Filtrele</button>
+            </form>
+        }
+    </header>
+    @if (available.Count == 0)
+    {
+        <div class="surface empty-state">
+            @if (Model.SelectedCourseId.HasValue)
+            {
+                <p>Bu ders için katılabileceğin sınav yok.</p>
+                <a class="text-link" asp-action="Index">Tüm dersleri göster</a>
+            }
+            else
+            {
+                <p>Katılabileceğin yeni bir sınav yok.</p>
+                <a class="text-link" asp-controller="Home" asp-action="Index" asp-fragment="ornek-sorular">Örnek soruları çöz</a>
+            }
+        </div>
+    }
+    else
+    {
+        <ul class="exam-catalog-grid">
+            @foreach (var exam in available)
+            {
+                <li class="surface exam-catalog-card">
+                    <p class="exam-course">@exam.CourseName</p>
+                    <h3>@exam.Title</h3>
+                    <dl class="exam-facts">
+                        <div><dt>Soru sayısı</dt><dd>@exam.QuestionCount</dd></div>
+                        <div><dt>Süre</dt><dd>@exam.DurationMinutes dk.</dd></div>
+                    </dl>
+                    <a class="portal-button primary" asp-action="Preview" asp-route-id="@exam.Id"
+                       aria-label="@exam.Title sınavını incele">Sınavı incele</a>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@if (latestResult is not null)
+{
+    <section class="surface student-section" aria-labelledby="latest-result-heading">
+        <header class="surface-heading">
+            <h2 id="latest-result-heading">Son sınav sonucu</h2>
+            <a class="text-link" asp-action="Results">Tüm sonuçlarım</a>
+        </header>
+        <ul class="student-exam-list">
+            <li>
+                <div>
+                    <h3>@latestResult.Title</h3>
+                    <p class="row-meta">@latestResult.CourseName</p>
+                </div>
+                <div class="form-actions">
+                    <strong>@latestResult.EarnedPoints / @latestResult.TotalPoints puan</strong>
+                    <a class="portal-button secondary" asp-action="Result" asp-route-id="@latestResult.Id">Sonucu gör</a>
+                </div>
+            </li>
+        </ul>
+    </section>
+}

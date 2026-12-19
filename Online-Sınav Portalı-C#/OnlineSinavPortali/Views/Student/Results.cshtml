@@ -1,0 +1,42 @@
+@model IReadOnlyList<ExamAttemptSummary>
+@{
+    ViewData["Title"] = "Sonuçlarım";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+}
+<header class="page-heading"><h1>Sonuçlarım</h1></header>
+@if (Model.Count == 0)
+{
+    <section class="surface empty-state">
+        <p>Henüz tamamladığın bir sınav yok.</p>
+        <a class="text-link" asp-action="Index">Sınavları gör</a>
+    </section>
+}
+else
+{
+    <dl class="surface activity-totals student-results-totals">
+        <div><dt>Tamamlanan sınav</dt><dd>@Model.Count</dd></div>
+        <div><dt>Ortalama başarı</dt><dd>%@Model.Average(attempt => attempt.SuccessRate).ToString("0.#", culture)</dd></div>
+    </dl>
+    <section class="surface student-section" aria-labelledby="results-heading">
+        <header class="surface-heading"><h2 id="results-heading">Tamamlanan sınavlar</h2></header>
+        <ul class="student-exam-list">
+            @foreach (var attempt in Model)
+            {
+                var date = attempt.SubmittedAtUtc.GetValueOrDefault();
+                <li>
+                    <div>
+                        <h3>@attempt.Title</h3>
+                        <p class="row-meta">@attempt.CourseName</p>
+                        <time class="row-meta" datetime="@date.ToString("O")">@TimeZoneInfo.ConvertTime(date, timeZone).ToString("g", culture)</time>
+                    </div>
+                    <div class="form-actions">
+                        <strong>@attempt.EarnedPoints / @attempt.TotalPoints puan</strong>
+                        <a class="portal-button secondary" asp-action="Result" asp-route-id="@attempt.Id"
+                           aria-label="@attempt.Title sınav sonucunu gör">Sonucu gör</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+}

@@ -1,0 +1,189 @@
+@model HomeViewModel
+@{
+    Layout = null;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var accountAction = signedIn ? "Index" : "Login";
+    var accountLink = signedIn ? "Panele git" : "Giriş yap";
+    var sample = Model.Packages[0];
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Online Sınav Portalı’nda sınavlarına katıl, süreyi takip et ve sonuçlarını görüntüle." />
+    <title>Gönültaş Sınav Kurumları</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/gonultas-icon.svg" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+</head>
+<body class="home-page">
+    <a class="skip-link" href="#main">İçeriğe geç</a>
+    <header class="home-header">
+        <div class="home-container home-header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <partial name="_BrandLogo" model="false" />
+            </a>
+            <nav class="home-nav" aria-label="Ana menü">
+                <a class="text-link" href="#paketler">Paketler</a>
+                <a class="text-link" href="#ornek-sorular">Örnek sorular</a>
+                <a class="text-link" href="#ornek-basarilar">Örnek başarılar</a>
+            </nav>
+            <a class="portal-button primary home-account-link" asp-controller="Account" asp-action="@accountAction">@accountLink</a>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        <section class="home-hero" aria-labelledby="home-title">
+            <div class="home-container home-hero-inner">
+                <div class="home-copy">
+                    <p class="home-kicker">Online sınav portalı</p>
+                    <h1 id="home-title">Sınavına<br />odaklan.</h1>
+                    <p>Sınavına katıl, kalan süreyi takip et ve teslimden sonra sonucunu hesabından görüntüle.</p>
+                    <div class="home-hero-actions">
+                        <a class="portal-button primary" asp-controller="Account" asp-action="@accountAction">@accountLink</a>
+                        <a class="text-link" href="#nasil-calisir">Nasıl çalışır?</a>
+                    </div>
+                </div>
+
+                <aside class="home-preview" aria-labelledby="sample-title">
+                    <img class="home-hero-photo" src="~/images/portal-ogrenci.webp" asp-append-version="true"
+                         alt="" width="1254" height="1254" fetchpriority="high" />
+                    <div class="home-sample">
+                        <header class="home-sample-heading">
+                            <div>
+                                <h2 id="sample-title">Mini deneme</h2>
+                                <p>Giriş gerektirmez</p>
+                            </div>
+                            <span class="home-duration">@Model.Packages.Count soru</span>
+                        </header>
+                        <p class="home-sample-question">@sample.Question</p>
+                        <ol class="home-sample-options" type="A">
+                            @foreach (var option in sample.Options)
+                            {
+                                <li>@option</li>
+                            }
+                        </ol>
+                        <button class="portal-button primary home-tryout-launch" type="button"
+                                aria-haspopup="dialog" aria-controls="home-tryout" data-tryout-open hidden>Denemeyi başlat</button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="paketler" class="home-band home-packages" aria-labelledby="packages-title">
+            <div class="home-container">
+                <h2 id="packages-title">Sınav paketleri</h2>
+                <p class="home-section-description">Bir konu seç ve örnek sorusunu çöz.</p>
+                <ul class="home-package-grid">
+                    @foreach (var package in Model.Packages)
+                    {
+                        var cover = package.Id switch
+                        {
+                            "csharp" => "C#",
+                            "sql" => "SQL",
+                            "mvc" => "MVC",
+                            _ => package.Title
+                        };
+                        <li class="home-package" data-topic="@package.Id">
+                            <div class="home-package-cover" aria-hidden="true"><span>@cover</span></div>
+                            <div class="home-package-body">
+                                <h3>@package.Title</h3>
+                                <p>@package.Description</p>
+                                <ul class="home-package-topics">
+                                    @foreach (var topic in package.Topics)
+                                    {
+                                        <li>@topic</li>
+                                    }
+                                </ul>
+                                <a class="text-link" href="@($"#soru-{package.Id}")"
+                                   aria-label="@package.Title örnek sorusuna git">Örnek soruya git <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section id="ornek-sorular" class="home-band home-practice" aria-labelledby="practice-title">
+            <div class="home-container home-practice-inner">
+                <div>
+                    <h2 id="practice-title">Örnek sorular</h2>
+                    <p class="home-section-description">Bir seçenek işaretle ve cevabını kontrol et.</p>
+                </div>
+                <div class="home-question-list">
+                    @for (var index = 0; index < Model.Packages.Count; index++)
+                    {
+                        var package = Model.Packages[index];
+                        <details class="surface home-question" id="@($"soru-{package.Id}")"
+                                 open="@(index == 0 ? "open" : null)" name="practice-topics" data-practice>
+                            <summary>@package.Title</summary>
+                            <fieldset data-correct-option="@package.CorrectOption" data-explanation="@package.Explanation">
+                                <legend>@package.Question</legend>
+                                <div class="home-practice-options">
+                                    @for (var choice = 0; choice < package.Options.Count; choice++)
+                                    {
+                                        <label>
+                                            <input type="radio" name="@($"ornek-{package.Id}")" value="@choice" />
+                                            <span><strong>@((char)('A' + choice)).</strong> @package.Options[choice]</span>
+                                        </label>
+                                    }
+                                </div>
+                                <button class="portal-button primary" type="button" data-check-answer hidden>Cevabı kontrol et</button>
+                                <p class="home-answer-feedback" data-answer-feedback role="status"></p>
+                            </fieldset>
+                            <details class="home-solution">
+                                <summary>Çözümü gör</summary>
+                                <p><strong>@package.Options[package.CorrectOption]</strong> — @package.Explanation</p>
+                            </details>
+                        </details>
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section id="ornek-basarilar" class="home-band home-demo-results" aria-labelledby="demo-results-title">
+            <div class="home-container">
+                <h2 id="demo-results-title">Örnek başarılar</h2>
+                <p class="home-section-description">Bu puanlar, sonuç ekranını tanıtan örnek senaryolara aittir.</p>
+                <ul class="home-demo-grid">
+                    @foreach (var result in Model.DemoResults)
+                    {
+                        <li class="home-demo-result">
+                            <h3>@result.Title</h3>
+                            <p class="home-demo-score"><strong>@result.Score</strong><span> / 100 puan</span></p>
+                            <progress class="home-score-track" max="100" value="@result.Score" aria-hidden="true"></progress>
+                            <p>@result.Correct doğru · @result.Wrong yanlış · @result.Blank boş</p>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+
+        <section id="nasil-calisir" class="home-band home-journey">
+            <div class="home-container">
+                <h2>Nasıl çalışır?</h2>
+                <ol class="home-steps">
+                    <li>
+                        <h3>Hesabına giriş yap</h3>
+                        <p>Yöneticinin verdiği kullanıcı adı ve parolayla giriş yap.</p>
+                    </li>
+                    <li>
+                        <h3>Sınavını çöz</h3>
+                        <p>Soru sayısını ve süreyi önceden incele. Seçtiğin cevaplar otomatik kaydedilir.</p>
+                    </li>
+                    <li>
+                        <h3>Sonucunu gör</h3>
+                        <p>Teslimden sonra puanını ve doğru, yanlış, boş sayılarını gör.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+    </main>
+    <partial name="_SiteFooter" />
+    <partial name="_HomeTryout" model="Model.Packages" />
+    <script src="~/js/home-practice.js" asp-append-version="true" defer></script>
+    <script src="~/js/home-tryout.js" asp-append-version="true" defer></script>
+</body>
+</html>

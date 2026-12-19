@@ -1,0 +1,32 @@
+@model MemberAccessViewModel
+@{
+    ViewData["Title"] = "Üyeyi yetkilendir";
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="EditAccess" asp-route-id="@Model.Id" method="post" class="surface portal-form form-surface">
+    <input asp-for="Version" type="hidden" />
+    <p><strong>Kullanıcı adı</strong> @Model.UserName</p>
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+    <div class="field">
+        <label asp-for="Role"></label>
+        <select asp-for="Role" required aria-describedby="role-help role-error">
+            <option value="@OnlineSinavPortali.Models.User.TeacherRole">Öğretmen</option>
+            <option value="@OnlineSinavPortali.Models.User.StudentRole">Öğrenci</option>
+            <option value="@OnlineSinavPortali.Models.User.AdminRole">Yönetici</option>
+        </select>
+        <small id="role-help" class="field-help">Öğretmen soru ekleyip düzenleyebilir. Öğrenci kendi panelini kullanır. Yönetici tüm yönetim işlemlerini yapabilir.</small>
+        <span asp-validation-for="Role" id="role-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="IsActive"></label>
+        <select asp-for="IsActive" required aria-describedby="status-error">
+            <option value="true">Aktif</option>
+            <option value="false">Pasif</option>
+        </select>
+        <span asp-validation-for="IsActive" id="status-error"></span>
+    </div>
+    <div class="form-actions">
+        <button class="portal-button primary" type="submit">Yetkiyi kaydet</button>
+        <a class="portal-button secondary" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

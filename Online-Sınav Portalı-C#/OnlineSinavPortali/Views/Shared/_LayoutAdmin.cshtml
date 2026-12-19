@@ -1,0 +1,70 @@
+@{
+    var section = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAdmin = User.IsInRole(OnlineSinavPortali.Models.User.AdminRole);
+    var homeController = isAdmin ? "Admin" : "Exams";
+    var workspaceName = isAdmin ? "Yönetici paneli" : "Öğretmen paneli";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Gönültaş Sınav Kurumları</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/gonultas-icon.svg" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(isAdmin ? null : "teacher-page")">
+    <a class="skip-link" href="#main">İçeriğe geç</a>
+    <div class="admin-shell">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="@homeController" asp-action="Index">
+                <partial name="_BrandLogo" model="true" />
+            </a>
+            <nav class="navigation" aria-label="Yönetim menüsü">
+                @if (isAdmin)
+                {
+                    <a asp-controller="Admin" asp-action="Index" aria-current="@(section == "Admin" ? "page" : null)">Genel Bakış</a>
+                    <a asp-controller="Courses" asp-action="Index" aria-current="@(section == "Courses" ? "page" : null)">Dersler</a>
+                }
+                <a asp-controller="Exams" asp-action="Index" aria-current="@(section == "Exams" ? "page" : null)">@(isAdmin ? "Sınavlar" : "Soru yönetimi")</a>
+                @if (isAdmin)
+                {
+                    <a asp-controller="Members" asp-action="Index" aria-current="@(section == "Members" || action == "Register" ? "page" : null)">Üyeler</a>
+                }
+            </nav>
+            <div class="session-panel">
+                <span class="session-name">@User.Identity?.Name</span>
+                <div class="session-actions">
+                    <a class="session-action" asp-controller="Account" asp-action="ChangePassword" aria-current="@(section == "Account" && action == "ChangePassword" ? "page" : null)">Parolayı değiştir</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="session-action" type="submit">Çıkış yap</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+        <main id="main" tabindex="-1" class="admin-main">
+            <div class="workspace-bar">
+                <span>@workspaceName</span>
+                <a class="text-link" asp-controller="Home" asp-action="Index">Ana siteye git</a>
+            </div>
+            @if (TempData["Success"] is string success)
+            {
+                <div class="notice" role="status">@success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="notice notice-error" role="alert">@error</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    @if (!isAdmin)
+    {
+        <partial name="_SiteFooter" />
+    }
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

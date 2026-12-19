@@ -1,0 +1,85 @@
+@model StudentExamViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var remaining = Model.DeadlineUtc - DateTimeOffset.UtcNow;
+    var remainingMilliseconds = Math.Max(0, (long)remaining.TotalMilliseconds);
+    var answeredCount = Model.Questions.Count(question => question.SelectedOption > 0);
+}
+<a class="back-link" asp-action="Index">← Sınavlarım</a>
+<header class="page-heading exam-heading">
+    <div>
+        <h1>@Model.Title</h1>
+        <p class="exam-context"><span>@Model.CourseName</span><span>@Model.Questions.Count soru</span></p>
+    </div>
+</header>
+<noscript><p class="notice notice-error">Otomatik cevap kaydı için JavaScript’i aç. Sınavı süre dolmadan teslim edebilirsin.</p></noscript>
+<div class="exam-workspace">
+    <aside class="exam-tools">
+        <div class="surface exam-timing">
+            <span>Kalan süre <strong id="exam-countdown" role="timer"
+                                    data-remaining-ms="@remainingMilliseconds">@TimeSpan.FromMilliseconds(remainingMilliseconds).ToString(@"hh\:mm\:ss")</strong></span>
+            <span id="answer-status" class="row-meta" role="status">Cevaplar seçtikçe kaydedilir.</span>
+        </div>
+        <div class="surface exam-progress">
+            <label for="exam-completion">Sınav ilerlemesi</label>
+            <progress id="exam-completion" max="@Model.Questions.Count" value="@answeredCount"></progress>
+            <p><strong data-exam-answered>@answeredCount</strong> / @Model.Questions.Count cevaplandı</p>
+            <details class="exam-question-index">
+                <summary>Soru listesi</summary>
+                <nav aria-label="Sınav soruları">
+                    @for (var index = 0; index < Model.Questions.Count; index++)
+                    {
+                        var question = Model.Questions[index];
+                        var answered = question.SelectedOption > 0;
+                        <a href="#soru-@question.Id" data-exam-jump="@question.Id" data-answered="@(answered ? "true" : "false")"
+                           aria-label="Soru @(index + 1), @(answered ? "cevaplandı" : "boş")">@(index + 1)</a>
+                    }
+                </nav>
+            </details>
+        </div>
+    </aside>
+
+    <form id="student-exam" asp-action="Submit" asp-route-id="@Model.Id" method="post" class="student-questions"
+          data-answer-url="@Url.Action("SaveAnswer", new { id = Model.Id })"
+          data-result-url="@Url.Action("Result", new { id = Model.Id })"
+          data-confirm="Sınavı teslim etmek istiyor musun? Teslimden sonra cevaplarını değiştiremezsin.">
+        @for (var index = 0; index < Model.Questions.Count; index++)
+        {
+            var question = Model.Questions[index];
+            <fieldset class="surface student-question" id="soru-@question.Id" tabindex="-1">
+                <legend>
+                    <span>Soru @(index + 1)</span>
+                    <span class="points">@question.Points puan</span>
+                </legend>
+                <p class="student-question-text">@question.Text</p>
+                @if (question.HasPhoto)
+                {
+                    <img class="question-photo" src="@Url.Action("Photo", new { id = Model.Id, questionId = question.Id })"
+                         alt="Soruya ait görsel" loading="lazy" decoding="async" />
+                }
+                <div class="student-options">
+                    @for (var choice = 0; choice < question.Options.Length; choice++)
+                    {
+                        <label>
+                            <input type="radio" name="answers[@question.Id]" value="@(choice + 1)" data-question-id="@question.Id"
+                                   checked="@(question.SelectedOption == choice + 1 ? "checked" : null)" />
+                            <span><strong>@((char)('A' + choice)).</strong> @question.Options[choice]</span>
+                        </label>
+                    }
+                    <label>
+                        <input type="radio" name="answers[@question.Id]" value="0" data-question-id="@question.Id"
+                               checked="@(question.SelectedOption == 0 ? "checked" : null)" />
+                        <span>Boş bırak</span>
+                    </label>
+                </div>
+            </fieldset>
+        }
+        <div class="surface exam-submit form-actions">
+            <button class="portal-button primary" type="submit">Sınavı teslim et</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/student-exam.js" asp-append-version="true" defer></script>
+}

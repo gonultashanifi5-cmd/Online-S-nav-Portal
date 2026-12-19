@@ -1,0 +1,18 @@
+@model AvailableExam
+@{
+    ViewData["Title"] = Model.Title;
+}
+<a class="back-link" asp-action="Index">← Sınavlarım</a>
+<section class="surface exam-preview" aria-labelledby="exam-preview-title">
+    <p class="exam-course">@Model.CourseName</p>
+    <h1 id="exam-preview-title">@Model.Title</h1>
+    <dl class="exam-facts">
+        <div><dt>Soru sayısı</dt><dd>@Model.QuestionCount</dd></div>
+        <div><dt>Süre</dt><dd>@Model.DurationMinutes dakika</dd></div>
+        <div><dt>Teslim hakkı</dt><dd>1 kez</dd></div>
+    </dl>
+    <p>Süre sınavı başlattığında işlemeye başlar. Süre dolduğunda kaydedilen cevapların otomatik teslim edilir.</p>
+    <form asp-action="Start" asp-route-id="@Model.Id" method="post">
+        <button class="portal-button primary" type="submit">Sınava başla</button>
+    </form>
+</section>

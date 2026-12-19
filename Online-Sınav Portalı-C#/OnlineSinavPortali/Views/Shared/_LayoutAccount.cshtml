@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Gönültaş Sınav Kurumları</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/gonultas-icon.svg" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="account-page">
+    <div class="account-body">
+        <main class="account-shell">
+            <div class="account-brand">
+                <a class="brand" asp-controller="Home" asp-action="Index" title="Ana sayfa">
+                    <partial name="_BrandLogo" model="true" />
+                </a>
+            </div>
+            <section class="account-content">
+                @RenderBody()
+            </section>
+        </main>
+    </div>
+    <partial name="_SiteFooter" />
+</body>
+</html>

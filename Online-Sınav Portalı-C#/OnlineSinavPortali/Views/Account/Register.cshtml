@@ -1,0 +1,44 @@
+@model RegisterViewModel
+@using OnlineSinavPortali.Authentication
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Yeni üye ekle";
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Register" method="post" class="surface portal-form form-surface">
+    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+    <div class="field">
+        <label asp-for="Role"></label>
+        <select asp-for="Role" required aria-describedby="register-role-error">
+            <option value="">Rol seçin</option>
+            <option value="@OnlineSinavPortali.Models.User.TeacherRole">Öğretmen</option>
+            <option value="@OnlineSinavPortali.Models.User.StudentRole">Öğrenci</option>
+        </select>
+        <span asp-validation-for="Role" id="register-role-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" required maxlength="120" autocomplete="off" aria-describedby="fullname-error" />
+        <span asp-validation-for="FullName" id="fullname-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" required minlength="3" maxlength="60" autocomplete="off" aria-describedby="username-error" />
+        <span asp-validation-for="UserName" id="username-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" required minlength="@AdminPasswordPolicy.MinLength" maxlength="@AdminPasswordPolicy.MaxLength" autocomplete="new-password" aria-describedby="password-rules password-error" />
+        <partial name="_PasswordRules" />
+        <span asp-validation-for="Password" id="password-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" required maxlength="@AdminPasswordPolicy.MaxLength" autocomplete="new-password" aria-describedby="confirm-password-error" />
+        <span asp-validation-for="ConfirmPassword" id="confirm-password-error"></span>
+    </div>
+    <div class="form-actions">
+        <button class="portal-button primary" type="submit">Üyeyi kaydet</button>
+        <a class="portal-button secondary" asp-controller="Members" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

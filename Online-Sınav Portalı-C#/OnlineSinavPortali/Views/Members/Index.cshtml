@@ -1,0 +1,107 @@
+@model MemberListViewModel
+@{
+    ViewData["Title"] = "Üyeler";
+    var turkeyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+<header class="page-heading">
+    <h1>Üyeler</h1>
+    <a class="portal-button primary" asp-controller="Account" asp-action="Register">Yeni üye ekle</a>
+</header>
+
+<form asp-action="Index" method="get" class="member-filter">
+    <div class="field">
+        <label for="member-search">Üye ara</label>
+        <input id="member-search" name="search" type="search" value="@Model.Search" placeholder="Ad soyad veya kullanıcı adı" />
+    </div>
+    <button class="portal-button secondary" type="submit">Ara</button>
+    @if (!string.IsNullOrEmpty(Model.Search))
+    {
+        <a class="text-link" asp-action="Index">Aramayı temizle</a>
+    }
+</form>
+
+@if (Model.Members.Count == 0)
+{
+    <div class="surface">
+        <p class="empty-state">@(string.IsNullOrEmpty(Model.Search) ? "Henüz üye kaydı yok." : "Aramana uygun üye bulunamadı.")</p>
+    </div>
+}
+else
+{
+    <div class="surface table-responsive" role="region" aria-label="Üye listesi" tabindex="0">
+        <table class="portal-table member-table">
+            <caption class="visually-hidden">Üye listesi</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Üye</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Kayıt (TSİ)</th>
+                    <th scope="col">Son giriş (TSİ)</th>
+                    <th scope="col">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model.Members)
+                {
+                    var roleLabel = member.Role switch
+                    {
+                        OnlineSinavPortali.Models.User.AdminRole => "Yönetici",
+                        OnlineSinavPortali.Models.User.TeacherRole => "Öğretmen",
+                        OnlineSinavPortali.Models.User.StudentRole => "Öğrenci",
+                        _ => member.Role
+                    };
+                    <tr>
+                        <th scope="row">
+                            @if (member.FullName is string fullName)
+                            {
+                                @fullName
+                                <span class="row-meta">@member.UserName</span>
+                            }
+                            else
+                            {
+                                @member.UserName
+                            }
+                        </th>
+                        <td>@roleLabel</td>
+                        <td><span class="portal-state" data-state="@(member.IsActive ? "active" : "inactive")">@(member.IsActive ? "Aktif" : "Pasif")</span></td>
+                        <td>
+                            @if (member.CreatedAtUtc is DateTimeOffset createdAt)
+                            {
+                                <time datetime="@createdAt.ToString("O")">@TimeZoneInfo.ConvertTime(createdAt, turkeyTimeZone).ToString("g", culture)</time>
+                            }
+                            else
+                            {
+                                <span class="row-meta">Kayıt tarihi yok</span>
+                            }
+                        </td>
+                        <td>
+                            @if (member.LastLoginAtUtc is DateTimeOffset lastLogin)
+                            {
+                                <time datetime="@lastLogin.ToString("O")">@TimeZoneInfo.ConvertTime(lastLogin, turkeyTimeZone).ToString("g", culture)</time>
+                            }
+                            else
+                            {
+                                <span class="row-meta">Giriş kaydı yok</span>
+                            }
+                        </td>
+                        <td>
+                            @if (member.Id != Model.CurrentUserId)
+                            {
+                                <div class="row-actions">
+                                    <a class="text-link" asp-action="EditAccess" asp-route-id="@member.Id"
+                                       aria-label="@member.UserName hesabını yetkilendir">Yetkilendir</a>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="row-meta">Kendi hesabınız</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

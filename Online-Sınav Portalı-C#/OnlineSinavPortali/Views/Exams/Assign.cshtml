@@ -1,0 +1,64 @@
+@model ExamAssignmentViewModel
+@{
+    ViewData["Title"] = "Sınav ata";
+}
+<a class="back-link" asp-action="Details" asp-route-id="@Model.Id">← Sınav detayına dön</a>
+<header class="page-heading exam-heading">
+    <div><h1>Sınav ata</h1><p class="exam-context">@Model.Title</p></div>
+</header>
+
+<section class="surface form-surface student-section">
+    @if (!Model.HasQuestions)
+    {
+        <p>Sınavı atamak için en az bir soru ekleyin.</p>
+    }
+    else if (Model.AvailableStudents.Count == 0)
+    {
+        <p>Atanabilecek aktif öğrenci bulunamadı.</p>
+    }
+    else
+    {
+        <form asp-action="Assign" asp-route-id="@Model.Id" method="post" class="portal-form">
+            <div class="field">
+                <label for="studentId">Öğrenci</label>
+                <select id="studentId" name="studentId" required>
+                    <option value="">Öğrenci seçin</option>
+                    @foreach (var student in Model.AvailableStudents)
+                    {
+                        <option value="@student.Id">@(student.FullName is null ? student.UserName : $"{student.FullName} ({student.UserName})")</option>
+                    }
+                </select>
+            </div>
+            <div class="form-actions"><button class="portal-button primary" type="submit">Öğrenciye ata</button></div>
+        </form>
+    }
+</section>
+
+<section class="surface student-section" aria-labelledby="assigned-heading">
+    <header class="surface-heading"><h2 id="assigned-heading">Atanan öğrenciler</h2></header>
+    @if (Model.AssignedStudents.Count == 0)
+    {
+        <p class="empty-state">Sınav henüz bir öğrenciye atanmadı.</p>
+    }
+    else
+    {
+        <ul class="student-exam-list">
+            @foreach (var student in Model.AssignedStudents)
+            {
+                <li>
+                    <div>
+                        <h3>@(student.FullName ?? student.UserName)</h3>
+                        @if (student.FullName is not null)
+                        {
+                            <span class="row-meta">@student.UserName</span>
+                        }
+                    </div>
+                    <form asp-action="RemoveAssignment" asp-route-id="@Model.Id" method="post">
+                        <input type="hidden" name="studentId" value="@student.Id" />
+                        <button class="portal-button secondary" type="submit" aria-label="@student.UserName için atamayı kaldır">Atamayı kaldır</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</section>

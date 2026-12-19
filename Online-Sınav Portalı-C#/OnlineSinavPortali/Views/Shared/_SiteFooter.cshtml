@@ -1,0 +1,32 @@
+<footer class="site-footer">
+    <div class="home-container">
+        <div class="site-footer-inner">
+            <div class="site-footer-brand">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <partial name="_BrandLogo" model="true" />
+                </a>
+                <p>Online Sınav Portalı</p>
+            </div>
+            <nav aria-labelledby="footer-links-title">
+                <h2 id="footer-links-title">Hızlı bağlantılar</h2>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">Ana sayfa</a></li>
+                    <li><a asp-controller="Home" asp-action="Index" asp-fragment="paketler">Paketler</a></li>
+                    <li><a asp-controller="Home" asp-action="Index" asp-fragment="ornek-sorular">Örnek sorular</a></li>
+                    <li><a asp-controller="Home" asp-action="Index" asp-fragment="nasil-calisir">Nasıl çalışır?</a></li>
+                </ul>
+            </nav>
+            <section aria-labelledby="footer-contact-title">
+                <h2 id="footer-contact-title">İletişim</h2>
+                <dl class="site-footer-contact">
+                    <div><dt>Telefon</dt><dd>+90 (000) 000 00 00</dd></div>
+                    <div><dt>E-posta</dt><dd>iletisim@gonultas.example</dd></div>
+                </dl>
+                <p class="site-footer-note">Örnek iletişim bilgileri</p>
+            </section>
+        </div>
+        <div class="site-footer-bottom">
+            <small>© @DateTime.UtcNow.Year Gönültaş Sınav Kurumları</small>
+        </div>
+    </div>
+</footer>
